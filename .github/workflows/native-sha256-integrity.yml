@@ -1,0 +1,27 @@
+name: Native SHA-256 and file integrity
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify native Git SHA-256 format
+        run: |
+          git rev-parse --show-object-format
+          test "$(git rev-parse --show-object-format)" = sha256
+      - name: Verify SHA-256 file manifest
+        run: sha256sum --strict -c SHA256SUMS
+      - name: Verify manifest coverage
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import subprocess
+          from pathlib import Path
+          listed = set(line[66:] for line in Path('SHA256SUMS').read_text(encoding='utf-8').splitlines())
+          tracked = set(subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\x00')) - {'', 'SHA256SUMS'}
+          assert listed == tracked, (listed - tracked, tracked - listed)
+          PYTHON
