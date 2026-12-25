@@ -73,3 +73,5 @@ Citation policy: cite the original study, inventor, manufacturer or issuing body
 ## 7. Licence
 
 Original repository documentation is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). Attribution: “Precision ceramic mixer taps project contributors”, with the source repository and version when available. Redistribution and adaptation, including commercial reuse, are permitted subject to the licence terms. Third-party sources retain their respective rights. CC BY 4.0 does not grant patent or trademark rights; no hardware design files or software are released in this version. Consult the full [legal text](https://creativecommons.org/licenses/by/4.0/legalcode.en).
+
+**If not me, who? If not today, when?**
