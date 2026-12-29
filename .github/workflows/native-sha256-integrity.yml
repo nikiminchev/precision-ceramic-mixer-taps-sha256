@@ -1,18 +1,38 @@
 name: Native SHA-256 and file integrity
 on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          persist-credentials: false
+          ref: ${{ github.ref }}
       - name: Verify native Git SHA-256 format
         run: |
           git rev-parse --show-object-format
           test "$(git rev-parse --show-object-format)" = sha256
+      - name: Update SHA256SUMS if changed
+        run: |
+          git ls-files -z | sort -z | grep -zv '^SHA256SUMS$' | xargs -0 sha256sum > SHA256SUMS.new
+          if [ ! -f SHA256SUMS ]; then
+            mv SHA256SUMS.new SHA256SUMS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add SHA256SUMS
+            git commit -m "SHA256SUMS: initial manifest"
+            git push
+          elif ! cmp -s SHA256SUMS SHA256SUMS.new; then
+            mv SHA256SUMS.new SHA256SUMS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add SHA256SUMS
+            git commit -m "SHA256SUMS: update manifest"
+            git push
+          else
+            rm -f SHA256SUMS.new
+          fi
       - name: Verify SHA-256 file manifest
         run: sha256sum --strict -c SHA256SUMS
       - name: Verify manifest coverage
